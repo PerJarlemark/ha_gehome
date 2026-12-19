@@ -39,7 +39,8 @@ def build_dishwasher_drawer_entities(
         GeErdPropertySensor(api, user_setting_erd, "mute", erd_override=setting_override, icon_override="mdi:volume-mute", entity_category=EntityCategory.DIAGNOSTIC),
         GeErdPropertySensor(api, user_setting_erd, "lock_control", erd_override=setting_override, icon_override="mdi:lock", entity_category=EntityCategory.DIAGNOSTIC),
         GeErdPropertySensor(api, user_setting_erd, "sabbath", erd_override=setting_override, icon_override="mdi:star-david", entity_category=EntityCategory.DIAGNOSTIC),
-        GeErdPropertySensor(api, user_setting_erd, "cycle_mode", erd_override=setting_override, icon_override="mdi:state-machine", entity_category=EntityCategory.DIAGNOSTIC),
+        # Fisher & Paykel drawers use their own cycle numbering (bits 1-4), see gehomesdk FpCycleSetting
+        GeErdPropertySensor(api, user_setting_erd, "fp_cycle_mode" if api.is_fisher_paykel else "cycle_mode", erd_override=setting_override, icon_override="mdi:state-machine", entity_category=EntityCategory.DIAGNOSTIC),
         GeErdPropertySensor(api, user_setting_erd, "presoak", erd_override=setting_override, icon_override="mdi:water", entity_category=EntityCategory.DIAGNOSTIC),
         GeErdPropertySensor(api, user_setting_erd, "bottle_jet", erd_override=setting_override, icon_override="mdi:bottle-tonic-outline", entity_category=EntityCategory.DIAGNOSTIC),
         GeErdPropertySensor(api, user_setting_erd, "wash_temp", erd_override=setting_override, icon_override="mdi:coolant-temperature", entity_category=EntityCategory.DIAGNOSTIC),
@@ -97,6 +98,12 @@ class DishwasherApi(ApplianceApi):
         if self.has_erd_code(ErdCode.DISHWASHER_DELAY_START_MINUTES):
             dishwasher_entities.append(
                 GeErdTimerNumber(self, ErdCode.DISHWASHER_DELAY_START_MINUTES, min_value=0, max_value=1440)
+            )
+
+        # Fisher & Paykel drawers report the selected cycle option (Extra Dry/Quick/Sanitize) separately
+        if self.is_fisher_paykel and self.has_erd_code(ErdCode.DISHWASHER_FP_CYCLE_OPTION):
+            dishwasher_entities.append(
+                GeErdSensor(self, ErdCode.DISHWASHER_FP_CYCLE_OPTION, icon_override="mdi:tune-variant", entity_category=EntityCategory.DIAGNOSTIC)
             )
 
         if self.has_erd_code(ErdCode.DISHWASHER_LEAK_DETECTED):
