@@ -10,6 +10,7 @@ from ..entities import (
     GeDishwasherCommandButton,
     GeErdBinarySensor,
     GeErdNumber,
+    GeErdPropertyBinarySensor,
     GeErdPropertySensor,
     GeErdSensor,
     GeErdTimerNumber,
@@ -104,6 +105,13 @@ class DishwasherApi(ApplianceApi):
         if self.is_fisher_paykel and self.has_erd_code(ErdCode.DISHWASHER_FP_CYCLE_OPTION):
             dishwasher_entities.append(
                 GeErdSensor(self, ErdCode.DISHWASHER_FP_CYCLE_OPTION, icon_override="mdi:tune-variant", entity_category=EntityCategory.DIAGNOSTIC)
+            )
+
+        # Single Fisher & Paykel drawers set bit 7 of the user setting while remote control is armed on the panel
+        # (cleared when the drawer is opened or after 72 h), as the dual drawers already expose
+        if self.is_fisher_paykel:
+            dishwasher_entities.append(
+                GeErdPropertyBinarySensor(self, ErdCode.DISHWASHER_USER_SETTING, "wifi_enabled", erd_override="remote_command_enable", icon_off_override="mdi:wifi-off", icon_on_override="mdi:wifi")
             )
 
         if self.has_erd_code(ErdCode.DISHWASHER_LEAK_DETECTED):
